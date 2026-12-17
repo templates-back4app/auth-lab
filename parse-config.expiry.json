@@ -1,0 +1,7 @@
+{
+  "appId": "auth",
+  "masterKey": "auth-master-key",
+  "databaseURI": "mongodb://mongo:27017/dev",
+  "masterKeyIps": ["0.0.0.0/0", "::/0"],
+  "sessionLength": 5
+}

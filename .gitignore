@@ -1,2 +1,3 @@
 node_modules/
 outbox/mail.log
+outbox/state.json

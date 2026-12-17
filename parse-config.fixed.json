@@ -1,0 +1,38 @@
+{
+  "appId": "auth",
+  "masterKey": "auth-master-key",
+  "databaseURI": "mongodb://mongo:27017/dev",
+  "masterKeyIps": [
+    "0.0.0.0/0",
+    "::/0"
+  ],
+  "appName": "auth-lab",
+  "publicServerURL": "http://127.0.0.1:1346/parse",
+  "cloud": "/parse-server/cloud/main.js",
+  "emailAdapter": {
+    "module": "/parse-server/cloud/mail.js"
+  },
+  "verifyUserEmails": true,
+  "preventLoginWithUnverifiedEmail": true,
+  "emailVerifyTokenValidityDuration": 86400,
+  "accountLockout": {
+    "duration": 1,
+    "threshold": 5,
+    "unlockOnPasswordReset": true
+  },
+  "rateLimit": [
+    {
+      "requestPath": "/login(.*)",
+      "requestTimeWindow": 60000,
+      "requestCount": 30,
+      "errorResponseMessage": "Too many sign-in attempts. Try again in a minute."
+    },
+    {
+      "requestPath": "/requestPasswordReset",
+      "requestTimeWindow": 3600000,
+      "requestCount": 3,
+      "errorResponseMessage": "Too many reset requests. Try again later."
+    }
+  ],
+  "revokeSessionOnPasswordReset": true
+}

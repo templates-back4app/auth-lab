@@ -12,22 +12,30 @@ const mongo = (js) => execSync(
 
 // ── the login an assistant writes when asked for "a login" ──────────────────
 console.log('');
-console.log('  [1/5] WHERE THE PASSWORD ENDS UP');
+console.log('  [1/8] WHERE THE PASSWORD ENDS UP');
 console.log('');
 await owner.post('/classes/Account', { email: 'ana@example.com', password: 'correct-horse-1', name: 'Ana' });
 await anon.post('/users', { username: 'ana', password: 'correct-horse-1', email: 'ana@example.com' });
 
-line('hand-written Account row, as stored:', mongo('JSON.stringify(db.Account.findOne({}, {email:1, password:1, _id:0}))'));
-line('the built-in user row, as stored:', mongo('const u = db.getCollection("_User").findOne({}, {username:1, _hashed_password:1, _id:0}); JSON.stringify({username: u.username, password: (u._hashed_password||"").slice(0,29) + "..."})'));
+// The verdict is printed, never the value: a lab password is still a password,
+// and the habit is the point.
+const verdict = (stored, known) => !stored ? 'no password stored'
+  : stored === known ? 'plaintext detected'
+  : /^\$2[aby]\$\d\d\$/.test(stored) ? 'hash detected (bcrypt)'
+  : 'stored, not as the plaintext — check what it is';
+const accountPw = mongo('db.Account.findOne({email:"ana@example.com"}).password ?? ""');
+const userPw = mongo('db.getCollection("_User").findOne({username:"ana"})._hashed_password ?? ""');
+line('hand-written Account row, as stored:', verdict(accountPw, 'correct-horse-1'));
+line('the built-in user row, as stored:', verdict(userPw, 'correct-horse-1'));
 
 const strangerReads = await anon.get('/classes/Account?limit=10');
 line('a stranger reading the Account table:', strangerReads.ok
-  ? `${strangerReads.json.results.length} row(s) — ${strangerReads.json.results[0]?.password ? 'password included' : 'no password field'}`
+  ? `${strangerReads.json.results.length} row(s) — ${strangerReads.json.results[0]?.password ? 'password field included' : 'no password field'}`
   : 'refused');
 
 // ── how many guesses the login will take ────────────────────────────────────
 console.log('');
-console.log('  [2/5] HOW MANY GUESSES THE LOGIN WILL TAKE');
+console.log('  [2/8] HOW MANY GUESSES THE LOGIN WILL TAKE');
 console.log('');
 const started = Date.now();
 const N = 150;
@@ -45,7 +53,7 @@ line('the correct password, straight afterwards:', right.ok ? 'accepted — the 
 
 // ── what a new account can do before anyone proves the address ──────────────
 console.log('');
-console.log('  [3/5] WHAT A NEW ACCOUNT CAN DO BEFORE THE ADDRESS IS PROVED');
+console.log('  [3/8] WHAT A NEW ACCOUNT CAN DO BEFORE THE ADDRESS IS PROVED');
 console.log('');
 const made = await anon.post('/users', { username: 'bruno', password: 'correct-horse-2', email: 'someone.elses@example.com' });
 line('sign-up with an address we do not own:', made.ok ? 'accepted' : `refused — ${made.json.error}`);
@@ -56,7 +64,7 @@ line('emailVerified on the new account:', String(mongo('JSON.stringify(db.getCol
 
 // ── who can ask for a password reset ────────────────────────────────────────
 console.log('');
-console.log('  [4/5] WHAT HAPPENS IF SOMEONE FORGETS THEIR PASSWORD');
+console.log('  [4/8] WHAT HAPPENS IF SOMEONE FORGETS THEIR PASSWORD');
 console.log('');
 const reset = await anon.post('/requestPasswordReset', { email: 'ana@example.com' });
 line('asking for a password reset:', reset.ok ? 'accepted' : 'refused');

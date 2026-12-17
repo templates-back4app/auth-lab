@@ -1,0 +1,13 @@
+# The same backend with the corrected settings. PARSE_CONFIG picks the file:
+# parse-config.fixed.json (verification required, lockout, rate limits) or
+# parse-config.expiry.json (a five-second session, to watch one expire), or
+# parse-config.plain-path.json (the rate limit written as "/login", which misses GET).
+services:
+  parse:
+    volumes:
+      - "./cloud:/parse-server/cloud:ro"
+      - "./outbox:/parse-server/outbox"
+      - "./parse-config.fixed.json:/parse-server/parse-config.fixed.json:ro"
+      - "./parse-config.expiry.json:/parse-server/parse-config.expiry.json:ro"
+      - "./parse-config.plain-path.json:/parse-server/parse-config.plain-path.json:ro"
+    command: ["/parse-server/${PARSE_CONFIG:-parse-config.fixed.json}"]

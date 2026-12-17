@@ -1,7 +1,7 @@
 // With e-mail verification switched on, what can an account do before anybody
 // proves the address belongs to them?
 import { anon, owner, waitUp } from './client.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 await waitUp();
 const line = (q, a) => console.log(`    ${q.padEnd(48)}${a}`);
@@ -40,4 +40,11 @@ line('the same for an address with no account:', r2.ok ? 'accepted — the same 
 const resets = (await waitForMail(beforeR)).filter((m) => m.kind === 'password-reset');
 line('reset mails actually sent:', String(resets.length));
 line('and who they went to:', resets.map((m) => m.to).join(', ') || '—');
+
+// An account that signs up now, while unverified sign-ins are still allowed,
+// keeps its session. fixed.mjs asks what that session can do once you switch
+// the stricter setting on.
+const early = await anon.post('/users', { username: 'dora', password: 'correct-horse-4', email: 'dora@example.com' });
+writeFileSync(new URL('./outbox/state.json', import.meta.url),
+  JSON.stringify({ doraId: early.json.objectId, doraSession: early.json.sessionToken }));
 console.log('');
