@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8" />
+<!-- Source of /blog-assets/why-ai-generated-login-code-is-unsafe/before-and-after.png.
+     800px canvas = the article's display width; rendered at 2x. Every cell is a
+     line of ./run.sh output from 17 December 2026 (local Parse Server 7.4.0). -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 800px; height: 560px; background: #F4F4EF; color: #1A1A19;
+    font-family: Inter, -apple-system, 'Helvetica Neue', sans-serif; padding: 28px 32px 22px; }
+  .eyebrow { font: 13px/1 'Roboto Mono', Menlo, monospace; letter-spacing: .14em; color: #8B8B82; }
+  h1 { font-size: 25px; line-height: 1.24; font-weight: 600; letter-spacing: -0.015em; margin: 12px 0 4px; }
+  .sub { font-size: 15px; line-height: 1.45; color: #575752; }
+  table { border-collapse: separate; border-spacing: 0 6px; width: 100%; margin-top: 14px; table-layout: fixed; }
+  th { font: 11.5px 'Roboto Mono', Menlo, monospace; letter-spacing: .04em; color: #8B8B82;
+    text-align: left; font-weight: 400; padding: 0 8px 2px; vertical-align: bottom; }
+  td { background: #FAFAF7; border-top: 1px solid #E4E4DC; border-bottom: 1px solid #E4E4DC;
+    padding: 9px 8px; font-size: 13px; line-height: 1.35; vertical-align: middle; }
+  td:first-child { border-left: 1px solid #E4E4DC; border-radius: 9px 0 0 9px; padding-left: 12px; font-weight: 600; }
+  td:last-child { border-right: 1px solid #E4E4DC; border-radius: 0 9px 9px 0; }
+  td.bad { background: #FDEEEC; color: #8E1E18; }
+  td.good { background: #E9F6EE; color: #1B6B3F; }
+  td.na { color: #8B8B82; font-style: italic; }
+  .rule { margin-top: 10px; padding: 11px 16px; background: #0A1220; border-radius: 10px;
+    font-size: 14px; line-height: 1.5; color: #C5D0E0; }
+  .rule b { color: #fff; font-weight: 600; }
+</style></head>
+<body>
+  <div class="eyebrow">LOCAL PARSE SERVER 7.4.0 · TWO CLEAN RUNS · 17 DEC 2026</div>
+  <h1>The same backend, before and after the settings.</h1>
+  <div class="sub">Each cell is a request or a database read, labelled by which login it was run against.</div>
+  <table>
+    <colgroup><col style="width:17%"><col style="width:22%"><col style="width:29%"><col style="width:32%"></colgroup>
+    <tr><th>check</th><th>hand-written table (our reference, not a model's output)</th><th>built-in login, default settings</th><th>built-in login, corrected</th></tr>
+    <tr><td>storage</td><td class="bad">plaintext detected; readable with the app id</td><td class="good">hash detected (bcrypt)</td><td class="good">hash detected (bcrypt)</td></tr>
+    <tr><td>attempts</td><td class="na">no login code, not tested</td><td class="bad">150 of 150 wrong guesses answered, ~60/s, never locked</td><td class="good">locked at attempt 6; 429 after 30 a minute</td></tr>
+    <tr><td>verification</td><td class="na">not tested</td><td class="bad">switched on: unverified sign-up got a session and signed in again</td><td class="good">no session until the link is used; older sessions revoked by hand</td></tr>
+    <tr><td>reset</td><td class="na">not tested</td><td class="bad">none until mail is set up; then no limit configured</td><td class="good">link works once, revokes sessions; 3 requests an hour</td></tr>
+    <tr><td>sessions</td><td class="na">not tested</td><td class="na">not measured (documented default length: one year)</td><td class="good">5-second test session expired; /logout revokes</td></tr>
+  </table>
+  <div class="rule">Enabling a feature is a setting. <b>The proof is a request it refuses.</b> Managed-service behaviour is not covered here.</div>
+</body>
+</html>
